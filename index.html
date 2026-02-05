@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Love Installation</title>
+<style>
+body {
+  font-family: monospace;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+  padding-top: 50px;
+}
+
+.box {
+  background: #020617;
+  width: 460px;
+  margin: auto;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 0 30px rgba(255,0,100,0.35);
+}
+
+button {
+  padding: 10px 18px;
+  margin: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: hotpink;
+  color: white;
+  font-weight: bold;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 18px;
+  background: #334155;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+.progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, hotpink, red);
+}
+
+.popup {
+  background: #111827;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+}
+
+.heart {
+  font-size: 70px;
+  cursor: pointer;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+</style>
+</head>
+<body>
+
+<div class="box" id="screen">
+  <h2>💘 Love Installation Wizard</h2>
+  <p>Can you help me complete this installation?</p>
+  <button onclick="startInstall()">Proceed with Installation</button>
+  <button onclick="quitInstall()">Quit</button>
+</div>
+
+<script>
+let progress = 0;
+let questionIndex = 0;
+let heartMode = false;
+let decayInterval;
+let lastTapTime = Date.now();
+
+const questions = [
+  {
+    q: "Where did we meet first?",
+    options: ["Instagram", "Bumble", "College", "Mutual Friends"],
+    answer: "Bumble"
+  },
+  {
+    q: "When did we meet?",
+    options: ["May 10, 2024", "June 29, 2024", "July 5, 2024", "August 1, 2024"],
+    answer: "June 29, 2024"
+  },
+  {
+    q: "Who told about the crush?",
+    options: ["You", "Your Friend", "Me", "We both knew"],
+    answer: "Me"
+  },
+  {
+    q: "Final system check: Will you be my Valentine?",
+    options: ["Yes", "Of course", "Always", "100%"],
+    answer: "Always"
+  }
+];
+
+function quitInstall() {
+  alert("❌ No, you can’t quit like that 😏 Give it a second thought!");
+}
+
+function startInstall() {
+  document.getElementById("screen").innerHTML = `
+    <h3>Installing Love Package...</h3>
+    <div class="progress-bar">
+      <div class="progress" id="bar"></div>
+    </div>
+    <div id="popup"></div>
+  `;
+  runProgress();
+}
+
+function updateBar() {
+  document.getElementById("bar").style.width = progress + "%";
+}
+
+function runProgress() {
+  let interval = setInterval(() => {
+    if (heartMode) return;
+
+    progress += 2;
+    updateBar();
+
+    if ([20, 40, 60, 90].includes(progress)) {
+      clearInterval(interval);
+      showQuestion();
+    }
+
+    if (progress === 80) {
+      clearInterval(interval);
+      showHeartMode();
+    }
+
+    if (progress >= 100) {
+      clearInterval(interval);
+      finishInstall();
+    }
+  }, 90);
+}
+
+function showQuestion() {
+  let q = questions[questionIndex];
+  let popup = document.getElementById("popup");
+
+  let optionsHTML = q.options.map(opt =>
+    `<button onclick="checkAnswer('${opt}')">${opt}</button>`
+  ).join("");
+
+  popup.innerHTML = `
+    <div class="popup">
+      ⚠️ Installation stuck at ${progress}%<br><br>
+      Fix it by answering:<br><br>
+      <strong>${q.q}</strong><br><br>
+      ${optionsHTML}
+      <p id="feedback"></p>
+    </div>
+  `;
+}
+
+function checkAnswer(choice) {
+  let correct = questions[questionIndex].answer;
+  let feedback = document.getElementById("feedback");
+
+  if (choice === correct) {
+    feedback.innerHTML = "✅ Correct! Love restored ❤️";
+    questionIndex++;
+
+    setTimeout(() => {
+      document.getElementById("popup").innerHTML = "";
+      runProgress();
+    }, 1200);
+  } else {
+    feedback.innerHTML = "😭 Wrong… come on, this memory matters 💔 Try again!";
+  }
+}
+
+function showHeartMode() {
+  heartMode = true;
+  lastTapTime = Date.now();
+
+  document.getElementById("popup").innerHTML = `
+    <div class="popup">
+      💗 Final phase unlocked<br><br>
+      Tap the heart to prove how much you love me ❤️<br><br>
+      <div class="heart" onclick="tapHeart()">❤️</div>
+      <p id="loveComment">Don’t stop… I feel it 😏</p>
+    </div>
+  `;
+
+  startDecay();
+}
+
+function tapHeart() {
+  lastTapTime = Date.now();
+
+  progress += 1.8; 
+  if (progress > 100) progress = 100;
+
+  updateBar();
+
+  let msg = "More love pleaseee 💞";
+
+  if (progress > 98) msg = "Okay okay I’m overwhelmed 🥺❤️";
+  else if (progress > 94) msg = "That’s the love I want 😍";
+  else if (progress > 88) msg = "Keep goinggg 💕";
+
+  document.getElementById("loveComment").innerText = msg;
+
+  if (progress >= 100) {
+    clearInterval(decayInterval);
+    finishInstall();
+  }
+}
+
+function startDecay() {
+  decayInterval = setInterval(() => {
+    if (!heartMode) return;
+
+    let timeSinceTap = Date.now() - lastTapTime;
+
+    if (timeSinceTap > 650) {
+      progress -= 1.1;
+      if (progress < 80) progress = 80;
+
+      updateBar();
+      document.getElementById("loveComment").innerText =
+        "Heyyy don’t stop loving me 😭💔";
+    }
+  }, 200);
+}
+
+function finishInstall() {
+  heartMode = false;
+  document.getElementById("screen").innerHTML = `
+    <h2>🎉 Installation Complete</h2>
+    <h3>Thank you for being my Valentine ❤️</h3>
+    <p>You officially own my heart forever 💘</p>
+  `;
+}
+</script>
+
+</body>
+</html>
